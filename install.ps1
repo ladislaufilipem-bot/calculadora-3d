@@ -41,7 +41,7 @@ try {
   Invoke-WebRequest -Uri $htmlUrl -OutFile $destHtml -ErrorAction Stop
   Write-Host "OK: $htmlNome" -ForegroundColor Green
 } catch {
-  Write-Error "Falha ao baixar $htmlNome: $($_.Exception.Message)"
+  Write-Error "Falha ao baixar ${htmlNome}: $($_.Exception.Message)"
 }
 
 try {
@@ -49,7 +49,7 @@ try {
   Invoke-WebRequest -Uri $icoUrl -OutFile $destIco -ErrorAction Stop
   Write-Host "OK: $icoNome" -ForegroundColor Green
 } catch {
-  Write-Error "Falha ao baixar $icoNome: $($_.Exception.Message)"
+  Write-Error "Falha ao baixar ${icoNome}: $($_.Exception.Message)"
 }
 
 # 3. Cria atalho na área de trabalho com ícone
