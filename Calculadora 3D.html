@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/x-icon" href="calculadora3d.ico">
+<title>Calculadora 3D — Preço de Impressão FDM</title>
+<style>
+  :root {
+    --fundo: #f4f6f8;
+    --superficie: #ffffff;
+    --superficie-alt: #eef2f5;
+    --texto: #1f2937;
+    --texto-fraco: #6b7280;
+    --borda: #d1d5db;
+    --foco: #2563eb;
+    --foco-suave: #dbeafe;
+    --botao: #2563eb;
+    --botao-hover: #1d4ed8;
+    --botao-texto: #ffffff;
+    --perigo: #dc2626;
+    --sucesso: #059669;
+    --destaque: #eff6ff;
+    --sombra: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    --sombra-hover: 0 4px 6px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --raio: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fundo: #0f172a;
+      --superficie: #1e293b;
+      --superficie-alt: #334155;
+      --texto: #f1f5f9;
+      --texto-fraco: #94a3b8;
+      --borda: #475569;
+      --foco: #3b82f6;
+      --foco-suave: #1e3a8a;
+      --botao: #3b82f6;
+      --botao-hover: #2563eb;
+      --botao-texto: #ffffff;
+      --perigo: #f87171;
+      --sucesso: #34d399;
+      --destaque: #1e3a8a;
+      --sombra: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+      --sombra-hover: 0 4px 6px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.2);
+    }
+  }
+  :root[data-theme="dark"] {
+    --fundo: #0f172a;
+    --superficie: #1e293b;
+    --superficie-alt: #334155;
+    --texto: #f1f5f9;
+    --texto-fraco: #94a3b8;
+    --borda: #475569;
+    --foco: #3b82f6;
+    --foco-suave: #1e3a8a;
+    --botao: #3b82f6;
+    --botao-hover: #2563eb;
+    --botao-texto: #ffffff;
+    --perigo: #f87171;
+    --sucesso: #34d399;
+    --destaque: #1e3a8a;
+    --sombra: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+    --sombra-hover: 0 4px 6px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.2);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; padding: 0; background: var(--fundo); color: var(--texto); font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; font-size: 16px; -webkit-font-smoothing: antialiased; }
+  body { padding: 24px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  header { margin-bottom: 32px; }
+  h1 { font-size: 1.5rem; margin: 0 0 8px; font-weight: 700; letter-spacing: -0.01em; color: var(--texto); }
+  .subtitulo { color: var(--texto-fraco); font-size: 0.95rem; margin: 0; }
+  p { margin: 0 0 16px; color: var(--texto-fraco); }
+  .caixa { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 24px; margin-bottom: 24px; box-shadow: var(--sombra); }
+  .caixa:hover { box-shadow: var(--sombra-hover); }
+  .secao-titulo { font-size: 1rem; margin: 0 0 16px; font-weight: 700; color: var(--texto); display: flex; align-items: center; gap: 8px; }
+  .linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; align-items: end; }
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  .campo label { font-size: 0.875rem; font-weight: 600; color: var(--texto); }
+  .campo input, .campo select { font: inherit; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); color: var(--texto); width: 100; transition: border-color 0.2s, box-shadow 0.2s; }
+  .campo input:focus, .campo select:focus { outline: none; border-color: var(--foco); box-shadow: 0 0 0 3px var(--foco-suave); }
+  .campo input::-webkit-outer-spin-button, .campo input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .campo input[type=number] { -moz-appearance: textfield; }
+  .erro { color: var(--perigo); font-size: 0.8125rem; margin-top: 4px; display: none; }
+  .campo.invalido input { border-color: var(--perigo); }
+  .dica { font-size: 0.8125rem; color: var(--texto-fraco); font-style: italic; margin-top: 4px; }
+  .botoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+  button { font: inherit; font-weight: 600; padding: 11px 18px; border: 1px solid var(--borda); border-radius: 6px; background: var(--superficie-alt); color: var(--texto); cursor: pointer; transition: all 0.2s; }
+  button:hover { background: var(--borda); border-color: var(--borda); }
+  button.primario { background: var(--botao); color: var(--botao-texto); border-color: var(--botao); }
+  button.primario:hover { background: var(--botao-hover); border-color: var(--botao-hover); box-shadow: var(--sombra-hover); }
+  button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  button.secondario { background: transparent; color: var(--texto-fraco); border-color: var(--borda); }
+  button.secondario:hover { background: var(--superficie-alt); color: var(--texto); }
+  .grade-resultados { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 16px; }
+  .cartao { background: var(--superficie-alt); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; text-align: center; transition: transform 0.15s, box-shadow 0.15s; }
+  .cartao:hover { transform: translateY(-2px); box-shadow: var(--sombra-hover); }
+  .cartao .rotulo { font-size: 0.75rem; color: var(--texto-fraco); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block; }
+  .cartao .valor { font-size: 1.25rem; font-weight: 700; color: var(--texto); display: block; }
+  .cartao .valor.destaque { color: var(--botao); }
+  .oculto { display: none !important; }
+  .tabela-filamentos { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.875rem; }
+  .tabela-filamentos th, .tabela-filamentos td { border: 1px solid var(--borda); padding: 10px 12px; text-align: left; background: var(--superficie); }
+  .tabela-filamentos th { background: var(--superficie-alt); font-weight: 700; color: var(--texto); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.4px; }
+  .tabela-filamentos tr:hover td { background: var(--destaque); }
+  .tabela-filamentos td button { padding: 6px 10px; font-size: 0.8125rem; }
+  .vazio { color: var(--texto-fraco); font-size: 0.875rem; font-style: italic; margin: 8px 0; }
+  .linha-divisoria { border: none; border-top: 1px solid var(--borda); margin: 24px 0; }
+  @media (max-width: 480px) { body { padding: 16px; } .linha { grid-template-columns: 1fr; } h1 { font-size: 1.25rem; } .caixa { padding: 16px; } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Calculadora 3D</h1>
+    <p class="subtitulo">Preço de impressão FDM — custo real da peça e preço de venda</p>
+  </header>
+
+  <section class="caixa">
+    <h2 class="secao-titulo">📐 Cálculo de custo e preço</h2>
+    <div class="linha">
+      <div class="campo">
+        <label>Filamento <span class="dica">(opcional)</span></label>
+        <select id="filamento"><option value="">— escolher um filamento cadastrado —</option></select>
+      </div>
+      <div class="campo">
+        <label>Preço do rolo (R$)</label>
+        <input type="number" id="precoRolo" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="campo">
+        <label>Peso líquido do rolo (g)</label>
+        <input type="number" id="pesoRolo" step="1" min="0" placeholder="1000">
+      </div>
+      <div class="campo">
+        <label>Peso da peça (g)</label>
+        <input type="number" id="pesoPeca" step="0.01" min="0" placeholder="80">
+        <div class="erro" id="erroPesoPeca">Informe um valor válido.</div>
+      </div>
+      <div class="campo">
+        <label>Fator de perda (%)</label>
+        <input type="number" id="fatorPerda" step="0.01" min="0" value="10" placeholder="10">
+        <div class="dica">Desperdício com suportes/brim/resíduos. Padrão 10%.</div>
+      </div>
+    </div>
+    <div class="linha">
+      <div class="campo">
+        <label>Tempo de impressão (horas)</label>
+        <input type="number" id="tempoH" step="0.01" min="0" placeholder="3">
+      </div>
+      <div class="campo">
+        <label>Potência da impressora (W)</label>
+        <input type="number" id="potencia" step="0.1" min="0" placeholder="150">
+      </div>
+      <div class="campo">
+        <label>Tarifa de energia (R$/kWh)</label>
+        <input type="number" id="tarifa" step="0.0001" min="0" value="0.50" placeholder="0,50">
+      </div>
+      <div class="campo">
+        <label>Desgaste/manutenção (R$/h)</label>
+        <input type="number" id="desgasteH" step="0.01" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="linha">
+      <div class="campo">
+        <label>Mão de obra (min)</label>
+        <input type="number" id="maoObraMin" step="1" min="0" placeholder="30">
+      </div>
+      <div class="campo">
+        <label>Valor hora (R$/h)</label>
+        <input type="number" id="valorHora" step="0.01" min="0" placeholder="40">
+      </div>
+      <div class="campo">
+        <label>Taxa de falha (%)</label>
+        <input type="number" id="taxaFalha" step="0.01" min="0" max="99" value="0" placeholder="0">
+        <div class="dica">O custo é dividido por (1 − taxa).</div>
+      </div>
+      <div class="campo">
+        <label>Custos extras (R$)</label>
+        <input type="number" id="custosExtras" step="0.01" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="linha">
+      <div class="campo" style="grid-column: span 2;">
+        <label>Preço de venda</label>
+        <div style="display:flex; gap:16px; align-items:center;">
+          <label style="margin:0; font-weight:600; display:flex; align-items:center; gap:6px;"><input type="radio" name="modoPreco" value="markup" checked> Markup (acréscimo % sobre o custo)</label>
+          <label style="margin:0; font-weight:600; display:flex; align-items:center; gap:6px;"><input type="radio" name="modoPreco" value="margem"> Margem (% sobre o preço final)</label>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Percentual (%)</label>
+        <input type="number" id="percentual" step="0.01" min="0" value="20" placeholder="20">
+      </div>
+      <div class="campo">
+        <label>Taxa de imposto (%)</label>
+        <input type="number" id="taxaImposto" step="0.01" min="0" value="0" placeholder="0">
+        <div class="dica">Ex: ICMS/ISS aplicado ao preço de venda.</div>
+      </div>
+    </div>
+    <div class="botoes">
+      <button type="button" class="primario" id="btnCalcular">Calcular</button>
+      <button type="button" class="secondario" id="btnLimpar">Limpar</button>
+    </div>
+  </section>
+
+  <section id="resultado" class="caixa oculto">
+    <h2 class="secao-titulo">💰 Resultado</h2>
+    <div class="grade-resultados">
+      <div class="cartao"><span class="rotulo">Custo do material</span><span class="valor" id="rMaterial">R$ 0,00</span></div>
+      <div class="cartao"><span class="rotulo">Energia elétrica</span><span class="valor" id="rEnergia">R$ 0,00</span></div>
+      <div class="cartao"><span class="rotulo">Máquina (desgaste)</span><span class="valor" id="rMaquina">R$ 0,00</span></div>
+      <div class="cartao"><span class="rotulo">Mão de obra</span><span class="valor" id="rMaoObra">R$ 0,00</span></div>
+      <div class="cartao"><span class="rotulo">Custos extras</span><span class="valor" id="rExtras">R$ 0,00</span></div>
+      <div class="cartao"><span class="rotulo">Custo total</span><span class="valor" id="rTotal">R$ 0,00</span></div>
+      <div class="cartao"><span class="rotulo">Com falha</span><span class="valor" id="rFalha">R$ 0,00</span></div>
+      <div class="cartao"><span class="rotulo">Preço sugerido</span><span class="valor destaque" id="rPreco">R$ 0,00</span></div>
+      <div class="cartao"><span class="rotulo">Com imposto</span><span class="valor" id="rImposto">R$ 0,00</span></div>
+    </div>
+  </section>
+
+  <hr class="linha-divisoria">
+
+  <section class="caixa">
+    <h2 class="secao-titulo">🧵 Cadastro de filamentos</h2>
+    <p class="dica">Os filamentos são salvos no navegador e aparecem no seletor acima.</p>
+    <div class="linha">
+      <div class="campo" style="grid-column: span 2;">
+        <label>Nome do filamento</label>
+        <input type="text" id="fNome" placeholder="Ex: PLA Preto">
+      </div>
+      <div class="campo">
+        <label>Marca</label>
+        <input type="text" id="fMarca" placeholder="Marca">
+      </div>
+      <div class="campo">
+        <label>Cor</label>
+        <input type="text" id="fCor" placeholder="Preto">
+      </div>
+      <div class="campo">
+        <label>Tipo</label>
+        <select id="fTipo"><option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Nylon</option><option>Resina SLA</option></select>
+      </div>
+      <div class="campo">
+        <label>Preço do rolo (R$)</label>
+        <input type="number" id="fPrecoRolo" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="campo">
+        <label>Peso líquido (g)</label>
+        <input type="number" id="fPesoRolo" step="1" min="0" placeholder="1000">
+      </div>
+      <div class="campo">
+        <label>Densidade (g/cm³, opcional)</label>
+        <input type="number" id="fDensidade" step="0.01" min="0" placeholder="ex: 1,24">
+      </div>
+    </div>
+    <div class="botoes">
+      <button type="button" class="primario" id="btnSalvarFilamento">Salvar filamento</button>
+      <button type="button" class="secondario" id="btnLimparFilamento">Limpar campos</button>
+    </div>
+    <div id="listaFilamentos"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function num(el){ return parseFloat(String(el.value).replace(',', '.')) || 0; }
+  function moeda(v){ return brl.format(Math.max(0, v)); }
+
+  /* ---------- funções puras de cálculo (reutilizáveis nos testes) ---------- */
+  window.calcularCusto = function(dados){
+    const precoRolo = parseFloat(dados.precoRolo) || 0;
+    const pesoRolo = parseFloat(dados.pesoRolo) || 0;
+    const pesoPeca = parseFloat(dados.pesoPeca) || 0;
+    const fatorPerda = (parseFloat(dados.fatorPerda) || 0) / 100;
+    const tempoH = parseFloat(dados.tempoH) || 0;
+    const potencia = parseFloat(dados.potencia) || 0;
+    const tarifa = parseFloat(dados.tarifa) || 0;
+    const desgasteH = parseFloat(dados.desgasteH) || 0;
+    const maoObraMin = parseFloat(dados.maoObraMin) || 0;
+    const valorHora = parseFloat(dados.valorHora) || 0;
+    const taxaFalha = parseFloat(dados.taxaFalha) || 0;
+    const extras = parseFloat(dados.extras) || 0;
+    const percentual = parseFloat(dados.percentual) || 0;
+    const taxaImposto = parseFloat(dados.taxaImposto) || 0;
+    const modo = dados.modo || 'markup';
+
+    const precoKg = pesoRolo > 0 ? precoRolo / (pesoRolo / 1000) : 0;
+    const material = (pesoPeca / 1000) * precoKg * (1 + fatorPerda);
+    const energia = (potencia / 1000) * tempoH * tarifa;
+    const maquina = desgasteH * tempoH;
+    const maoObra = (maoObraMin / 60) * valorHora;
+    const subtotal = material + energia + maquina + maoObra + extras;
+    const custoComFalha = taxaFalha >= 100 ? Infinity : subtotal / (1 - taxaFalha / 100);
+    let preco;
+    if (modo === 'margem') {
+      preco = percentual >= 100 ? Infinity : custoComFalha / (1 - percentual / 100);
+    } else {
+      preco = custoComFalha * (1 + percentual / 100);
+    }
+    const precoImposto = preco * (1 + taxaImposto / 100);
+    return { material, energia, maquina, maoObra, extras, subtotal, custoComFalha, preco, precoImposto };
+  };
+
+  /* ---------- filamentos (localStorage) ---------- */
+  const LS_KEY = 'calculadora3d_filamentos_v1';
+  function lerFilamentos(){
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch(e){ return []; }
+  }
+  function gravarFilamentos(lista){ localStorage.setItem(LS_KEY, JSON.stringify(lista)); }
+  function renderFilamentos(){
+    const lista = lerFilamentos();
+    const sel = document.getElementById('filamento');
+    const corpo = document.getElementById('listaFilamentos');
+    sel.innerHTML = '<option value="">— escolher um filamento cadastrado —</option>';
+    corpo.innerHTML = '';
+    if (!lista.length) { corpo.innerHTML = '<p class="vazio">Nenhum filamento cadastrado.</p>'; return; }
+    const tabela = document.createElement('table');
+    tabela.className = 'tabela-filamentos';
+    tabela.innerHTML = '<thead><tr><th>Nome</th><th>Marca</th><th>Tipo</th><th>Cor</th><th>Preço rolo</th><th>Peso (g)</th><th>Ação</th></tr></thead><tbody></tbody>';
+    const tbody = tabela.querySelector('tbody');
+    lista.forEach((f, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>'+escapeHtml(f.nome)+'</td><td>'+escapeHtml(f.marca)+'</td><td>'+escapeHtml(f.tipo)+'</td><td>'+escapeHtml(f.cor)+'</td><td>'+moeda(f.precoRolo)+'</td><td>'+(f.pesoRolo||0)+'</td><td><button type="button" data-i="'+i+'">Usar</button></td>';
+      sel.add(new Option(f.nome + ' (' + f.marca + ')', JSON.stringify(f)));
+      tr.querySelector('button').onclick = () => usarFilamento(f);
+      tbody.appendChild(tr);
+    });
+    corpo.appendChild(tabela);
+  }
+  function escapeHtml(t){ return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+  function usarFilamento(f){
+    document.getElementById('precoRolo').value = String(f.precoRolo).replace('.', ',');
+    document.getElementById('pesoRolo').value = String(f.pesoRolo || '').replace('.', ',');
+  }
+  document.getElementById('btnSalvarFilamento').onclick = () => {
+    const f = {
+      nome: document.getElementById('fNome').value.trim(),
+      marca: document.getElementById('fMarca').value.trim(),
+      tipo: document.getElementById('fTipo').value,
+      cor: document.getElementById('fCor').value.trim(),
+      precoRolo: num(document.getElementById('fPrecoRolo')),
+      pesoRolo: num(document.getElementById('fPesoRolo')),
+      densidade: num(document.getElementById('fDensidade'))
+    };
+    if (!f.nome || f.precoRolo <= 0 || f.pesoRolo <= 0){ alert('Informe nome, preço do rolo e peso líquido válidos.'); return; }
+    const lista = lerFilamentos(); lista.push(f); gravarFilamentos(lista);
+    document.getElementById('fNome').value=''; document.getElementById('fMarca').value=''; document.getElementById('fCor').value='';
+    document.getElementById('fPrecoRolo').value=''; document.getElementById('fPesoRolo').value=''; document.getElementById('fDensidade').value='';
+    renderFilamentos();
+  };
+  document.getElementById('btnLimparFilamento').onclick = () => {
+    document.getElementById('fNome').value=''; document.getElementById('fMarca').value=''; document.getElementById('fCor').value='';
+    document.getElementById('fPrecoRolo').value=''; document.getElementById('fPesoRolo').value=''; document.getElementById('fDensidade').value='';
+  };
+
+  /* ---------- cálculo da interface ---------- */
+  const inputsNumericos = ['precoRolo','pesoRolo','pesoPeca','fatorPerda','tempoH','potencia','tarifa','desgasteH','maoObraMin','valorHora','taxaFalha','custosExtras','percentual','taxaImposto'];
+  function limparErros(){ inputsNumericos.forEach(id => { const el=document.getElementById(id); el.parentElement.classList.remove('invalido'); const e=document.getElementById('erro'+id.charAt(0).toUpperCase()+id.slice(1)); if(e) e.style.display='none'; }); }
+  function marcarInvalido(id){ const el=document.getElementById(id); el.parentElement.classList.add('invalido'); const e=document.getElementById('erro'+id.charAt(0).toUpperCase()+id.slice(1)); if(e) e.style.display='block'; }
+  function camposValidos(){
+    let ok = true;
+    inputsNumericos.forEach(id => {
+      const v = String(document.getElementById(id).value).replace(',', '.');
+      if (v !== '' && isNaN(parseFloat(v))) { marcarInvalido(id); ok = false; }
+    });
+    return ok;
+  }
+  document.querySelectorAll('input[type=number]').forEach(el => {
+    el.addEventListener('input', () => { el.parentElement.classList.remove('invalido'); const e=document.getElementById('erro'+el.id.charAt(0).toUpperCase()+el.id.slice(1)); if(e) e.style.display='none'; });
+  });
+  document.getElementById('btnLimpar').onclick = () => {
+    inputsNumericos.forEach(id => document.getElementById(id).value = '');
+    document.getElementById('filamento').selectedIndex = 0;
+    limparErros(); document.getElementById('resultado').classList.add('oculto');
+  };
+  document.getElementById('btnCalcular').onclick = () => {
+    limparErros();
+    if (!camposValidos()) return;
+    const dados = { precoRolo:num(document.getElementById('precoRolo')), pesoRolo:num(document.getElementById('pesoRolo')), pesoPeca:num(document.getElementById('pesoPeca')), fatorPerda:num(document.getElementById('fatorPerda')), tempoH:num(document.getElementById('tempoH')), potencia:num(document.getElementById('potencia')), tarifa:num(document.getElementById('tarifa')), desgasteH:num(document.getElementById('desgasteH')), maoObraMin:num(document.getElementById('maoObraMin')), valorHora:num(document.getElementById('valorHora')), taxaFalha:num(document.getElementById('taxaFalha')), extras:num(document.getElementById('custosExtras')), percentual:num(document.getElementById('percentual')), taxaImposto:num(document.getElementById('taxaImposto')), modo:document.querySelector('input[name=modoPreco]:checked').value };
+    const r = calcularCusto(dados);
+    if (!isFinite(r.custoComFalha)) { alert('Taxa de falha ou percentual de margem inválido (deve ser menor que 100%).'); return; }
+    document.getElementById('rMaterial').textContent = moeda(r.material);
+    document.getElementById('rEnergia').textContent = moeda(r.energia);
+    document.getElementById('rMaquina').textContent = moeda(r.maquina);
+    document.getElementById('rMaoObra').textContent = moeda(r.maoObra);
+    document.getElementById('rExtras').textContent = moeda(r.extras);
+    document.getElementById('rTotal').textContent = moeda(r.subtotal);
+    document.getElementById('rFalha').textContent = moeda(r.custoComFalha);
+    document.getElementById('rPreco').textContent = moeda(r.preco);
+    document.getElementById('rImposto').textContent = moeda(r.precoImposto);
+    document.getElementById('resultado').classList.remove('oculto');
+    document.getElementById('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  renderFilamentos();
+})();
+</script>
+</body>
+</html>
